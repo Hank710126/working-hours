@@ -191,6 +191,55 @@
     background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw}
   .toast.err{background:var(--err)}
   .empty{text-align:center;color:var(--muted);padding:40px 20px}
+  /* ===== 電腦版版面（只在寬螢幕＋滑鼠時生效，手機版完全不變） ===== */
+  @media (min-width: 1000px) and (hover: hover) and (pointer: fine){
+    .bar{height:64px;padding:8px 20px;gap:10px;z-index:30}
+    .bar h1{font-size:19px}
+    /* 底部分頁 → 左側直向側邊欄 */
+    .tabs{top:64px;right:auto;bottom:0;width:200px;flex-direction:column;gap:4px;padding:14px 10px;border-top:0;border-right:1.5px solid var(--ink)}
+    .tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:10px;padding:11px 14px;border-radius:10px;font-size:14px;text-align:left}
+    .tabs button:hover{background:var(--paper)}
+    .tabs button.on{background:var(--brand-l);color:var(--brand-d);font-weight:700}
+    /* 內容區放寬，有側邊欄時置中於右側 */
+    main{max-width:1100px;padding:20px 28px 36px}
+    body:has(#tabs:not(.hidden)) main{max-width:min(1100px,calc(100% - 200px));margin-left:max(200px,calc(50% - 450px));margin-right:auto}
+    body:has(#savebar:not(.hidden)) main{padding-bottom:92px}
+    .savebar{left:228px;right:28px;bottom:20px;max-width:1044px;box-shadow:0 6px 20px rgba(58,50,38,.18)}
+    body:has(#tabs:not(.hidden)) .toast{left:calc(50% + 100px)}
+    /* 底部面板 → 畫面中央對話框 */
+    .backdrop{align-items:center;padding:24px}
+    .sheet{max-width:640px;max-height:85vh;border-radius:18px;border-bottom:1.5px solid var(--ink);padding-bottom:0;overflow:hidden;box-shadow:0 16px 48px rgba(40,30,15,.28)}
+    .sheet-b{padding:16px}
+    .sheet-f{padding:12px 16px}
+    /* 登入密碼／解鎖卡片置中縮窄 */
+    .card:has(#pin1),.card:has(#btnUnlock){max-width:480px;margin:36px auto 0}
+    .chips{flex-wrap:wrap;overflow-x:visible}
+    /* 每日工時展開後：專案 2 欄 */
+    .day-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .day-b .proj{border-bottom:1.5px dashed var(--line)}
+    .day-b .proj:nth-child(odd){border-right:1.5px dashed var(--line)}
+    .day-b .proj:only-of-type{grid-column:1 / -1;border-right:0}
+    .day-b:not(:has(.more)) .proj:last-child,
+    .day-b:not(:has(.more)) .proj:nth-last-child(2):nth-child(odd){border-bottom:0}
+    .day-b .more{grid-column:1 / -1;margin-top:-1.5px}
+    /* 登入名單／週次／我的專案：2 欄 */
+    .list:has(> .pcard),.list:has(> [data-person]),.list:has(> [data-folder]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .list:has(> .pcard)>:nth-child(odd),.list:has(> [data-person])>:nth-child(odd),.list:has(> [data-folder])>:nth-child(odd){border-right:1.5px dashed var(--line)}
+    .list:has(> .pcard)>:last-child,.list:has(> .pcard)>:nth-last-child(2):nth-child(odd),
+    .list:has(> [data-person])>:last-child,.list:has(> [data-person])>:nth-last-child(2):nth-child(odd),
+    .list:has(> [data-folder])>:last-child,.list:has(> [data-folder])>:nth-last-child(2):nth-child(odd){border-bottom:0}
+    /* Admin 磚塊 */
+    .tiles{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+    .tile{padding:18px 10px 14px;font-size:13.5px;min-height:110px}
+    /* 滑鼠移過的回饋 */
+    .icon-btn:hover{background:rgba(0,0,0,.07)}
+    body.admin .bar .icon-btn:hover{background:rgba(255,255,255,.16)}
+    .item:hover,.day-h:hover,.pick:hover,.more:hover{background:var(--paper)}
+    .chip:not(.on):hover,.ghost:hover,.tile:not(.main):hover{background:var(--brand-l)}
+    .stepper button:hover{background:var(--brand-l)}
+    .primary:hover,.resume:hover,.tile.main:hover{filter:brightness(.95)}
+    .del:hover{background:rgba(184,50,26,.1);border-radius:8px}
+  }
 </style>
 </head>
 <body>
@@ -970,6 +1019,11 @@ $('#btnReload').onclick = async () => {
 $('#btnSave').onclick = () => save().catch(() => {});
 $('#btnUndo').onclick = () => { if (confirm('放棄 ' + dirtyCount() + ' 筆尚未儲存的變更？')) { S.edits = {}; updateSaveBar(); render(); } };
 window.addEventListener('beforeunload', e => { if (dirtyCount()) { e.preventDefault(); e.returnValue = ''; } });
+/* 電腦鍵盤：Esc 關閉對話框、Ctrl+S 儲存 */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#loading').classList.contains('hidden')) { const x = $('#modal [data-close]') || $('#btnPickClose'); if (x) x.click(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && S.route === 'sheet' && dirtyCount()) { e.preventDefault(); save().catch(() => {}); }
+});
 
 /* ============================================================
  * 啟動
